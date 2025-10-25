@@ -135,7 +135,13 @@ func GetDeadlineResults(config *configs.Config) ([]*CriterionTitle, []*UserValue
 		}
 	}
 
+	// Sort by solved tasks (ascending by total unsolved count) and then by name
 	slices.SortFunc(usersValues, func(a, b *UserValues) int {
+		aTotal, _ := strconv.Atoi(a.Values[0].Value)
+		bTotal, _ := strconv.Atoi(b.Values[0].Value)
+		if aTotal != bTotal {
+			return aTotal - bTotal
+		}
 		return strings.Compare(a.FullName, b.FullName)
 	})
 
