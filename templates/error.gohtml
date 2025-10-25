@@ -11,13 +11,52 @@
           flex-direction: column;
           align-items: center;
       }
+
+      /* Dark theme styles */
+      .dark-theme {
+          background-color: #1a202c;
+          color: #e2e8f0;
+      }
+
+      .theme-switcher {
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          z-index: 1000;
+      }
   </style>
 </head>
 <body>
+<div class="theme-switcher">
+    <button id="themeToggle" class="btn btn-sm btn-outline-secondary">🌙 Тёмная тема</button>
+</div>
+
 <div class="centered">
   <h1>{{ .Error }}</h1>
   <video src="/static/sadcat.mp4" controls autoplay loop></video>
 </div>
+
+<script>
+    // Theme switching
+    const themeToggle = document.getElementById('themeToggle');
+    const currentTheme = localStorage.getItem('theme') || 'light';
+
+    if (currentTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+        themeToggle.textContent = '☀️ Светлая тема';
+    }
+
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-theme');
+        if (document.body.classList.contains('dark-theme')) {
+            localStorage.setItem('theme', 'dark');
+            themeToggle.textContent = '☀️ Светлая тема';
+        } else {
+            localStorage.setItem('theme', 'light');
+            themeToggle.textContent = '🌙 Тёмная тема';
+        }
+    });
+</script>
 </body>
 {{template "footer.gohtml"}}
 </html>

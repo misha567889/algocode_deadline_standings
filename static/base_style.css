@@ -8,3 +8,8 @@
     color: lightgray;
     text-align: center;
 }
+
+/* Dark theme footer */
+.dark-theme .footer {
+    color: #a0aec0;
+}
