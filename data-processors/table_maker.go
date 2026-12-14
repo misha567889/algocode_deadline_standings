@@ -30,8 +30,37 @@ func GetDeadlineResults(config *configs.Config) ([]*CriterionTitle, []*UserValue
 	}
 
 	needProblems := configs.ParseDeadlineProblems(config.DeadlineFilepath)
+	for contestTitle, problems := range needProblems.Problems {
+		if len(problems) == 0 {
+			continue
+		}
+		if !slices.ContainsFunc(data.Contests, func(contest *algocode.Contest) bool {
+			return contest.Title == contestTitle
+		}) {
+			return nil, nil, &DeadlineResultsError{Reason: fmt.Sprintf("Contest %q not found", contestTitle)}
+		}
+	}
+	if config.MinimumSolved < 0 {
+		return nil, nil, &DeadlineResultsError{Reason: "minimum_solved must be non-negative"}
+	}
 
 	for _, contest := range data.Contests {
+		// The overall minimum includes tasks outside the deadline too.
+		for _, user := range data.Users {
+			userID := strconv.Itoa(user.Id)
+			problems, participated := contest.Users[userID]
+			if participated && len(problems) != len(contest.Problems) {
+				return nil, nil, &DeadlineResultsError{Reason: fmt.Sprintf("Incomplete results for user %s in contest %q", userID, contest.Title)}
+			}
+			for _, problem := range problems {
+				if problem == nil {
+					return nil, nil, &DeadlineResultsError{Reason: fmt.Sprintf("Missing result for user %s in contest %q", userID, contest.Title)}
+				}
+				if problem.Score != 0 {
+					result[userID].solved++
+				}
+			}
+		}
 		needProblemsInds := make([]int, len(needProblems.Problems[contest.Title]))
 		if len(needProblemsInds) == 0 {
 			continue
@@ -45,26 +74,25 @@ func GetDeadlineResults(config *configs.Config) ([]*CriterionTitle, []*UserValue
 				return problem.Short == needProblem
 			})
 			if problemInd == -1 {
-				// skipping it actually, maybe that will break something :)
-				// well, it seems it's ok
-				slog.Error(fmt.Sprintf("Not found problem '%v' in '%v'\n", needProblem, contest.Title))
-			} else {
-				needProblemsInds[ind] = problemInd
+				return nil, nil, &DeadlineResultsError{Reason: fmt.Sprintf("Problem %q not found in %q", needProblem, contest.Title)}
 			}
+			needProblemsInds[ind] = problemInd
 		}
-		for user, problems := range contest.Users {
+		for _, user := range data.Users {
+			userID := strconv.Itoa(user.Id)
+			problems, participated := contest.Users[userID]
 			problemsFromContest := &ProblemsFromContest{
 				ContestTitle: contest.Title,
 				Problems:     make([]string, 0),
 			}
 			for indInNeedProblems, needProblem := range needProblemsInds {
-				if problems[needProblem].Score == 0 {
+				if !participated || problems[needProblem].Score == 0 {
 					problemsFromContest.Problems = append(problemsFromContest.Problems,
 						needProblems.Problems[contest.Title][indInNeedProblems])
 				}
 			}
-			result[user].unsolved = append(result[user].unsolved, problemsFromContest)
-			result[user].total += len(problemsFromContest.Problems)
+			result[userID].unsolved = append(result[userID].unsolved, problemsFromContest)
+			result[userID].total += len(problemsFromContest.Problems)
 		}
 	}
 	for ind, user := range data.Users {
@@ -78,6 +106,7 @@ func GetDeadlineResults(config *configs.Config) ([]*CriterionTitle, []*UserValue
 
 		usersValues = append(usersValues,
 			&UserValues{
+				UserID:     user.Id,
 				FirstName:  firstName,
 				SecondName: secondName,
 				FullName:   fmt.Sprintf("[%v] %v %v", user.GroupShort, secondName, firstName),
@@ -132,6 +161,13 @@ func GetDeadlineResults(config *configs.Config) ([]*CriterionTitle, []*UserValue
 					SpecialColor: specialValueColor,
 				},
 			)
+		}
+		usersValues[ind].MinimumRemaining = max(0, config.MinimumSolved-cur.solved)
+		usersValues[ind].DeadlineRemaining = cur.total
+		usersValues[ind].RemainingColor = config.GetColorByCount(max(usersValues[ind].MinimumRemaining, cur.total))
+		usersValues[ind].StatusText = config.NotSolvedText
+		if usersValues[ind].MinimumRemaining == 0 && cur.total == 0 {
+			usersValues[ind].StatusText = config.FullSolveText
 		}
 	}
 

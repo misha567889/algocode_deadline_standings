@@ -22,7 +22,7 @@ type Problem struct {
 func (problem *Problem) UnmarshalJSON(b []byte) error { // not sure if this should be places here
 	var data map[string]interface{}
 	if err := json.Unmarshal(b, &data); err != nil {
-		slog.Warn("Json unmarshalling error:", err)
+		slog.Warn("Json unmarshalling error", "error", err)
 		panic(err)
 	}
 	problem.Id, _ = data["id"].(int)
@@ -36,7 +36,7 @@ type UserSubmit struct {
 	Score   int    `json:"score"`
 	Penalty int    `json:"penalty"`
 	Verdict string `json:"verdict"`
-//	Time    int    `json:"time"`
+	// Time    int    `json:"time"`
 }
 
 type Contest struct {

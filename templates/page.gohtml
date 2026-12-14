@@ -45,6 +45,7 @@
   <link rel="icon" href="/static/favicon.jpg">
   <link rel="stylesheet" href="/static/bootstrap.min.css">
   <link rel="stylesheet" href="/static/base_style.css">
+  {{if not .Single}}<script src="/static/pins.js" defer></script>{{end}}
   <style>
       a {
           color: black;
@@ -68,11 +69,15 @@
   </style>
 </head>
 <body>
+{{if not .Single}}
+<p class="pin-hint">Двойной клик по участнику — закрепить или открепить.</p>
+<p id="pin-storage-warning" hidden>Браузер не позволяет сохранить пины. Они действуют только до перезагрузки страницы.</p>
+{{end}}
 <table class="table table-striped">
   <thead>
   <tr>
     <th scope="col">Человек</th>
-    <th scope="col">Не решено</th>
+    <th scope="col" title="Минимум считается по всем контестам. Все задачи из дедлайна обязательны и тоже идут в зачёт минимума.">Осталось решить</th>
       {{range .CriterionTitles}}
         <th scope="col">
           <a target="_blank"
@@ -81,18 +86,23 @@
       {{end}}
   </tr>
   </thead>
-  <tbody>
+  <tbody id="standings-users">
   {{$single := .Single}}
   {{range .UserValues}}
-    <tr>
-      <th scope="row">
+    <tr data-user-id="{{.UserID}}">
+      <th scope="row" class="person">
           {{if $single}}
             <a href="/">{{.FullName}}</a>
           {{else}}
             <a href="/search/{{.FullName}}">{{.FullName}}</a>
           {{end}}
+          <small class="deadline-status {{if and (eq .MinimumRemaining 0) (eq .DeadlineRemaining 0)}}deadline-passed{{else}}deadline-failed{{end}}">{{.StatusText}}</small>
       </th>
-        {{range .Values}}
+      <td style="background-color:{{.RemainingColor}}">
+        До минимума осталось: <strong class="remaining">{{.MinimumRemaining}}</strong>
+        <small class="required-remaining">Обязательных из дедлайна: <span>{{.DeadlineRemaining}}</span></small>
+      </td>
+        {{range slice .Values 1}}
           <td style="background-color:{{.Color}}">
               {{.Value}}
             <font color="{{.SpecialColor}}">

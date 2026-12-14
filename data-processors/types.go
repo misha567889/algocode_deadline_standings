@@ -7,6 +7,7 @@ type ProblemsFromContest struct {
 
 type UnsolvedData struct {
 	total    int
+	solved   int
 	unsolved []*ProblemsFromContest
 	// maybe we will need more data
 }
@@ -20,10 +21,15 @@ type Value struct {
 }
 
 type UserValues struct {
-	FirstName  string
-	SecondName string
-	FullName   string
-	Values     []*Value
+	UserID            int
+	FirstName         string
+	SecondName        string
+	FullName          string
+	Values            []*Value
+	MinimumRemaining  int
+	DeadlineRemaining int
+	RemainingColor    string
+	StatusText        string
 }
 
 type CriterionTitle struct {
