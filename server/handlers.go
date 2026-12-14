@@ -41,6 +41,9 @@ func errorChecker(c *gin.Context, err error) { // just shows an error if somethi
 func mainPage(c *gin.Context, config *configs.Config) {
 	criterionTitles, userValues, _, err := getData(config, false)
 	errorChecker(c, err)
+	if err != nil {
+		return
+	}
 	c.HTML(http.StatusOK, "page.gohtml", gin.H{
 		"CriterionTitles": criterionTitles,
 		"UserValues":      userValues,
@@ -52,6 +55,9 @@ func studentStats(c *gin.Context, config *configs.Config) {
 	// don't know how to avoid these two lines
 	criterionTitles, userValues, _, err := getData(config, false)
 	errorChecker(c, err)
+	if err != nil {
+		return
+	}
 
 	name := c.Param("name")
 	ind, found := slices.BinarySearchFunc(userValues, name, func(values *processors.UserValues, s string) int {
@@ -71,6 +77,9 @@ func studentStats(c *gin.Context, config *configs.Config) {
 func allStats(c *gin.Context, config *configs.Config) {
 	_, _, stats, err := getData(config, true)
 	errorChecker(c, err)
+	if err != nil {
+		return
+	}
 
 	c.HTML(http.StatusOK, "stats.gohtml", gin.H{
 		"Stats": stats,
@@ -80,8 +89,14 @@ func allStats(c *gin.Context, config *configs.Config) {
 func studentWhoPass(c *gin.Context, config *configs.Config) {
 	_, _, stats, err := getData(config, true)
 	errorChecker(c, err)
+	if err != nil {
+		return
+	}
 	problemsPass, err := strconv.Atoi(c.Param("pass"))
 	errorChecker(c, err)
+	if err != nil {
+		return
+	}
 	totalCnt := 0
 	resString := strings.Builder{}
 	for problemsCnt, users := range stats {
@@ -98,8 +113,14 @@ func studentWhoPass(c *gin.Context, config *configs.Config) {
 func studentWhoNotPass(c *gin.Context, config *configs.Config) {
 	_, _, stats, err := getData(config, true)
 	errorChecker(c, err)
+	if err != nil {
+		return
+	}
 	problemsPass, err := strconv.Atoi(c.Param("pass"))
 	errorChecker(c, err)
+	if err != nil {
+		return
+	}
 	totalCnt := 0
 	resString := strings.Builder{}
 	for problemsCnt, users := range stats {

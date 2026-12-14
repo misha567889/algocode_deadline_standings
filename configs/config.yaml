@@ -1,5 +1,7 @@
 cache_time: 15
 full_solve_text: "АМНЯМ"
+not_solved_text: "БАН"
+minimum_solved: 0
 unsolved_borders:
   - count: 0
     color: "#97ff82"

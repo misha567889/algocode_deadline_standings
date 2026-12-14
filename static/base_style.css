@@ -8,3 +8,31 @@
     color: lightgray;
     text-align: center;
 }
+
+.deadline-status {
+    display: block;
+    font-size: 0.75em;
+    font-weight: normal;
+}
+
+.deadline-passed {
+    color: #18752c;
+}
+
+.deadline-failed {
+    color: #c62828;
+}
+
+.required-remaining {
+    display: block;
+    font-size: 0.75em;
+    color: #555;
+}
+
+.pinned .person::before {
+    content: "📌 ";
+}
+
+table tbody tr.pins-end > * {
+    border-bottom: 5px solid #6c757d;
+}

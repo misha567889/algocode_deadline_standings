@@ -27,6 +27,9 @@ func ParseConfig(filepath string) *Config {
 		slog.Error(fmt.Sprintf("Error during parsing config: %v", err.Error()))
 		panic(err)
 	}
+	if res.MinimumSolved < 0 {
+		panic("minimum_solved must be non-negative")
+	}
 	return &res
 }
 
