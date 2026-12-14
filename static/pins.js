@@ -2,7 +2,6 @@
     const body = document.getElementById('standings-users');
     const rows = Array.from(body.rows);
     const storageKey = 'algocode.deadline.pinnedUsers';
-    const warning = document.getElementById('pin-storage-warning');
     let pinned = new Set();
     let navigationTimer;
 
@@ -57,9 +56,7 @@
             }
             try {
                 localStorage.setItem(storageKey, JSON.stringify([...pinned]));
-                warning.hidden = true;
             } catch (error) {
-                warning.hidden = false;
                 console.warn('Could not save pinned users:', error);
             }
             renderPins();

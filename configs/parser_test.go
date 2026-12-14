@@ -11,9 +11,9 @@ func TestDeadlineStatusConfig(t *testing.T) {
 		name, yaml, status string
 		minimum            int
 	}{
-		{"old config", "full_solve_text: АМНЯМ", "БАН", 0},
-		{"null", "minimum_solved: null", "БАН", 0},
-		{"zero", "minimum_solved: 0", "БАН", 0},
+		{"old config", "full_solve_text: АМНЯМ", "", 0},
+		{"null", "minimum_solved: null", "", 0},
+		{"zero", "minimum_solved: 0", "", 0},
 		{"custom", "minimum_solved: 7\nnot_solved_text: ДОЛГ", "ДОЛГ", 7},
 	} {
 		t.Run(test.name, func(t *testing.T) {

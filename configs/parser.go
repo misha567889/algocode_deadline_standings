@@ -22,7 +22,7 @@ func ParseConfig(filepath string) *Config {
 		}
 	}(file)
 	parser := yaml.NewDecoder(file)
-	res := Config{NotSolvedText: "БАН"}
+	var res Config
 	if err := parser.Decode(&res); err != nil {
 		slog.Error(fmt.Sprintf("Error during parsing config: %v", err.Error()))
 		panic(err)
